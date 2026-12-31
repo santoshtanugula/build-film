@@ -1,5 +1,5 @@
 /** Reads a public project from GitHub's own API, in the browser: no server, no account. Sixty requests an hour. */
-import { busiestDay, DAY, group, isBot, longestSilence, plainTitle, yearOf, type Change, type Person, type Project, type Version, type Week } from "./project";
+import { busiestDay, creditOf, DAY, group, isAgent, isBot, longestSilence, madeWithAgent, plainTitle, yearOf, type Change, type Person, type Project, type Version, type Week } from "./project";
 
 const API: string = import.meta.env.VITE_GITHUB ?? "https://api.github.com";
 /** Up to here every change is read, a hundred a request. */
@@ -85,7 +85,9 @@ export async function openProject(repo: string, onProgress: (share: number) => v
     if (who) names.set(name, who);
     // Some people changed their address: their name still tells who it was. An address is never shown.
     else if (!author && name && !name.includes("@") && !isBot(name)) who = name;
-    return { at, who, merge: parents.length > 1, machine: author ? isBot(author.login, author.type) : isBot(name), title: commit.message ?? "" };
+    const machine = author ? isBot(author.login, author.type) : isBot(name);
+    const title = commit.message ?? "";
+    return { at, who, merge: parents.length > 1, machine, ai: machine ? isAgent(author?.login ?? "") || isAgent(name) : madeWithAgent(title), title };
   }
   /** Names without an account that belong to one after all, and people seen only here. */
   function settle(changes: Change[]): Change[] {
@@ -128,6 +130,7 @@ export async function openProject(repo: string, onProgress: (share: number) => v
   ]);
   onProgress(0.4);
   for (const own of everybody) account(own, own.contributions);
+  const agents = everybody.reduce((sum, own) => sum + (isBot(own.login, own.type) && isAgent(own.login) ? own.contributions : 0), 0);
   const ever = new Map(everybody.map((own) => [own.login, own.contributions]));
   const weeks: Week[] = stats.flatMap(({ author, weeks: own }) => {
     const who = author && account(author);
@@ -252,7 +255,7 @@ export async function openProject(repo: string, onProgress: (share: number) => v
           from: start!.at,
           to: all ? Math.max(...all.map((change) => change.at)) : Math.min(now, Math.max(...weekly.keys()) + 7 * DAY - 1),
           changes: total,
-          machines: all && all.filter((change) => change.machine).length,
+          credit: all ? creditOf(all) : { ...creditOf([]), ai: agents },
           before: 0,
           people: listed,
           complete: all !== null,
@@ -282,7 +285,7 @@ export async function openProject(repo: string, onProgress: (share: number) => v
         from,
         to,
         changes: own ? own.length : await count(from, to),
-        machines: own && own.filter((change) => change.machine).length,
+        credit: creditOf(own ?? []),
         before,
         people: [...counts].map(([who, changes]) => ({ ...people.get(who)!, changes })).toSorted((a, b) => b.changes - a.changes),
         complete: own !== null,

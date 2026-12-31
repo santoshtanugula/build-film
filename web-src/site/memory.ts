@@ -8,7 +8,13 @@ export interface Told {
   stories: Record<string, { read: number; project: Project }>;
 }
 
-const FILMS = "build-film:films";
+/** Its number goes up when what a project holds changes, so nothing older is read. */
+const FILMS = "build-film:films-2";
+try {
+  localStorage.removeItem("build-film:films");
+} catch {
+  // A browser that keeps nothing has nothing to clear.
+}
 const LEFT = "build-film:left-out";
 const MOST = 8;
 /** After a day GitHub is asked again, if it answers. */

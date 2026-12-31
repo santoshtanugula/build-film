@@ -14,7 +14,10 @@ export interface Change {
   at: number;
   who: string | null;
   merge: boolean;
+  /** Made by a bot or a coding agent. */
   machine?: boolean;
+  /** Made by a coding agent, or by a person with one. */
+  ai?: boolean;
   title?: string;
 }
 
@@ -32,6 +35,16 @@ export interface Version {
   at: number;
 }
 
+/** Whose work the changes are. When not every change was read, only what coding agents made at the least. */
+export interface Credit {
+  ai: number;
+  /** By people, with a coding agent. */
+  withAi: number;
+  bots: number;
+  /** By people, only to bring in what was made before. */
+  merges: number;
+}
+
 export interface Project {
   name: string;
   /** What its owner says it is. */
@@ -42,8 +55,7 @@ export interface Project {
   from: number;
   to: number;
   changes: number;
-  /** How many of them by bots and coding agents; null when not every change was read. */
-  machines: number | null;
+  credit: Credit;
   /** Changes made before the year. */
   before: number;
   /** Most changes first. Without bots. */
@@ -83,6 +95,22 @@ export const dayOf = (at: number) => Math.floor(at / DAY) * DAY;
 
 const BOTS = /\[bot\]$|(?:^|[-_])bot$|^(?:invalid-email-address|lovable|gpt-engineer|bolt-new|v0|replit-agent|dependabot|greenkeeper|renovate|snyk|github-actions|actions-user|web-flow|codecov|mergify|imgbot|allcontributors|semantic-release|copilot|claude|cursoragent|devin-ai-integration)(?:$|[-_[])/i;
 export const isBot = (name: string, type = "User") => type === "Bot" || BOTS.test(name);
+
+const AGENTS = /^(?:lovable|gpt-engineer|bolt-new|v0|replit-agent|copilot|claude|cursoragent|cursor|devin-ai-integration|google-labs-jules|chatgpt-codex-connector|codex|openhands|sweep-ai|aider)(?:$|[-_[])/i;
+export const isAgent = (name: string) => AGENTS.test(name);
+/** Agents sign beside the person by address: a name alone could be anyone's. */
+export const madeWithAgent = (message: string) =>
+  /^co-authored-by:.*<(?:noreply@anthropic\.com|cursoragent@cursor\.com|(?:no-?reply|codex)@openai\.com|noreply@aider\.chat|openhands@all-hands\.dev|[^>]*\b(?:copilot|lovable-dev|gpt-engineer-app|devin-ai-integration|google-labs-jules|chatgpt-codex-connector)(?:\[bot\])?@users\.noreply\.github\.com)>/im.test(message);
+
+export function creditOf(changes: readonly Change[]): Credit {
+  const count = (test: (change: Change) => boolean | undefined) => changes.filter(test).length;
+  return {
+    ai: count(({ machine, ai }) => machine && ai),
+    withAi: count(({ machine, ai, merge }) => !machine && !merge && ai),
+    bots: count(({ machine, ai }) => machine && !ai),
+    merges: count(({ machine, merge }) => !machine && merge),
+  };
+}
 
 /** "feat(cart): add totals (#12)" is "Add totals" to a viewer. Null for what only means something to those who code. */
 export function plainTitle(title: string): string | null {

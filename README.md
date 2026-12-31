@@ -32,7 +32,8 @@ There is no server and nothing to sign in to. Your browser asks GitHub directly.
 | **Reads** | The public history of the project you paste: dates, titles and authors of changes, versions, stars |
 | **Shows** | Names and pictures of GitHub accounts, counted facts, and for small projects a few titles of changes |
 | **Never shows** | Email addresses, or the names of people without a GitHub account |
-| **Bots** | Get no face. In a small project the last frame says how many changes were theirs, when it is a tenth or more |
+| **AI** | Named beside the people when it wrote, or helped write, a tenth of the work or more. The last frame says how many changes were by AI, made with AI, or only merges. Counted from accounts and from signatures such as `Co-authored-by: Claude` |
+| **Bots** | Get no face. The last frame says how many changes were theirs, when it is a tenth or more |
 | **Keeps** | The last few films and the people you left out, in your own browser |
 
 Every number is counted from GitHub's answers. Nothing is made up or guessed by AI.

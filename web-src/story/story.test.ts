@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COLUMNS, knit } from "./knit";
 import { endingOf, momentsOf, span } from "./moments";
-import { busiestDay, DAY, isBot, longestSilence, plainTitle, without, type Change, type Project } from "./project";
+import { busiestDay, creditOf, DAY, isAgent, isBot, longestSilence, madeWithAgent, plainTitle, without, type Change, type Project } from "./project";
 
 const T0 = Date.UTC(2020, 0, 10);
 const change = (day: number, who: string | null, merge = false): Change => ({ at: T0 + day * DAY, who, merge });
@@ -10,7 +10,7 @@ function project(changes: Change[], own: Partial<Project> = {}): Project {
   const names = [...new Set(changes.flatMap(({ who }) => who ?? []))];
   const weeks = changes.flatMap(({ at, who }) => (who ? [{ at, who, changes: 1, added: 0, removed: 0 }] : []));
   return {
-    name: "leela-cakes", about: "", stars: 0, made: [], year: null, from: changes[0]!.at, to: changes.at(-1)!.at, changes: changes.length, machines: 0, before: 0,
+    name: "leela-cakes", about: "", stars: 0, made: [], year: null, from: changes[0]!.at, to: changes.at(-1)!.at, changes: changes.length, credit: creditOf(changes), before: 0,
     people: names.map((name) => ({ name, account: name !== "No Account", face: null, changes: changes.filter(({ who }) => who === name).length })),
     complete: true, weeks, lines: [], start: { at: changes[0]!.at, who: changes[0]!.who, files: 3 }, joined: null,
     busiest: busiestDay(changes), quietYear: null, silence: longestSilence(changes), versions: [], newcomers: [], ...own,
@@ -71,9 +71,30 @@ describe("moments", () => {
     expect(middle.map(({ head }) => head)).toEqual(expect.arrayContaining(["A cake shop on one page", "Add a basket that remembers", "Show today's cakes first"]));
     expect(middle.find(({ kind }) => kind === "made")!.text).toBe("Change 11 of 40.");
   });
-  it("says when machines did a good part of it", () => {
-    const changes = [change(0, "asha"), change(1, "asha"), change(2, null)];
-    expect(endingOf(project(changes, { machines: 1 })).text).toBe("3 changes on 2 days. 1 of them by AI and bots.");
+  it("names AI beside the people when it made a good part", () => {
+    const by = (day: number, own: Partial<Change>): Change => ({ ...change(day, own.machine ? null : "asha"), ...own });
+    const agent = by(1, { machine: true, ai: true });
+    expect(endingOf(project([change(0, "asha"), agent, by(1, { merge: true }), by(2, { ai: true })]))).toEqual({ head: "One person and AI made leela-cakes", text: "4 changes on 3 days. 1 by AI, 1 made with AI, 1 merge." });
+    expect(endingOf(project([agent, agent])).head).toBe("AI made leela-cakes");
+    // Merges don't water it down, and one in twenty isn't a good part.
+    expect(endingOf(project([agent, by(2, { ai: true }), ...Array.from({ length: 30 }, () => by(3, { merge: true }))])).head).toBe("One person and AI made leela-cakes");
+    expect(endingOf(project([agent, ...Array.from({ length: 19 }, () => change(3, "asha"))]))).toEqual({ head: "One person made leela-cakes", text: "20 changes in 2 days." });
+  });
+  it("doesn't call ordinary bots AI", () => {
+    const own = endingOf(project([change(0, "asha"), change(1, "asha"), { ...change(2, null), machine: true }]));
+    expect(own).toEqual({ head: "One person made leela-cakes", text: "3 changes on 2 days. 1 by a bot." });
+    expect(["dependabot[bot]", "renovate[bot]", "github-actions", "claudette"].some(isAgent)).toBe(false);
+    expect(["Claude", "claude[bot]", "gpt-engineer-app[bot]", "Copilot", "Lovable"].every(isAgent)).toBe(true);
+  });
+  it("knows a change made with AI by its signature, not by a person's name", () => {
+    expect(madeWithAgent("Add a basket\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>")).toBe(true);
+    expect(madeWithAgent("Add a basket\n\nCo-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>")).toBe(true);
+    expect(madeWithAgent("Add a basket\n\nCo-authored-by: Claude Monet <claude@example.com>")).toBe(false);
+    expect(madeWithAgent("Add a basket\n\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>")).toBe(false);
+  });
+  it("says at least when not every change was read", () => {
+    const own = project([change(0, "asha"), change(900, "ravi")], { complete: false, changes: 9000, credit: { ai: 2000, withAi: 0, bots: 0, merges: 0 } });
+    expect(endingOf(own)).toEqual({ head: "2 people and AI made leela-cakes", text: "9,000 changes in 2 years. At least 2,000 by AI." });
   });
   it("passes over lines that were only tidied up", () => {
     const week = (added: number, removed: number) => ({ at: T0 + 30 * DAY, who: "asha", changes: 1, added, removed });
