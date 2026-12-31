@@ -1,0 +1,30 @@
+id = "santoshtanugula.build-film"
+name = "Build Film"
+version = "0.1.0"
+description = "Your project's story as a 30-second film: watch the code being written and the result take shape, and save it as a video."
+authors = ["Santosh Tanugula"]
+categories = ["vcs", "tools"]
+engines.openidea = "^1.27"
+wasm = "dist/plugin.wasm"
+icon = "icon.svg"
+icon-dark = "icon_dark.svg"
+
+[capabilities]
+# project.read: the files the film shows. vcs.read: the Git history it tells.
+required = ["project.read", "vcs.read"]
+
+[[contributes.commands]]
+id = "watch"
+title = "Watch Project as Film"
+category = "Build Film"
+
+[[contributes.menus]]
+menu = "tools"
+command = "watch"
+
+[[contributes.webTabs]]
+id = "film"
+title = "Film"
+icon = "tab.svg"
+iconDark = "tab_dark.svg"
+web = "web/index.html"
