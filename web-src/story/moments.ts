@@ -192,14 +192,22 @@ export function momentsOf(project: Project, most = 5): { start: Moment; middle: 
 }
 
 export function endingOf(project: Project): { head: string; text: string } {
-  const { people, complete, year, name, changes, from, to } = project;
+  const { people, complete, year, name, changes, from, to, credit } = project;
   const crowd = people.length === 1 ? "One person" : complete || people.length < 20 ? some(people.length, "person", "people") : `More than ${number(Math.floor((people.length - 1) / 10) * 10)} people`;
+  // Bringing work in is not making it: a tenth of what was made is enough to be named beside the people.
+  const withAi = credit.ai + credit.withAi > 0 && credit.ai + credit.withAi >= (changes - credit.merges) / 10;
+  const whose = !withAi ? crowd : people.length ? `${crowd} and AI` : "AI";
+  const parts = [
+    withAi && credit.ai && `${complete ? "" : "at least "}${number(credit.ai)} by AI`,
+    withAi && credit.withAi && `${number(credit.withAi)} made with AI`,
+    credit.bots >= changes / 10 && credit.bots && `${number(credit.bots)} by ${credit.bots === 1 ? "a bot" : "bots"}`,
+    withAi && credit.merges && some(credit.merges, "merge"),
+  ].filter(Boolean);
   const days = new Set(project.weeks.map((week) => dayOf(week.at))).size;
   const stars = !year && project.stars >= 10 ? ` ${number(project.stars)} stars.` : "";
-  const time = complete && people.length <= 3 && days > 1 ? `on ${some(days, "day")}` : `in ${span(to - from)}`;
-  const machines = project.machines && project.machines >= changes / 10 ? ` ${number(project.machines)} of them by AI and bots.` : "";
+  const time = year ? "" : complete && people.length <= 3 && days > 1 ? ` on ${some(days, "day")}` : ` in ${span(to - from)}`;
   return {
-    head: `${crowd} made ${year ? `${name}'s ${year}` : name}`,
-    text: year ? `${some(changes, "change")}.${machines}` : `${some(changes, "change")} ${time}.${machines}${stars}`,
+    head: `${whose} made ${year ? `${name}'s ${year}` : name}`,
+    text: `${some(changes, "change")}${time}.${parts.length ? ` ${parts.join(", ").replace(/^a/, "A")}.` : ""}${stars}`,
   };
 }

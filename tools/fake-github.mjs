@@ -10,9 +10,9 @@ const repos = new Map(sources.map((source) => {
   const [repo, dir, accounts] = source.split("=");
   const git = (...args) => execFileSync("git", ["-C", dir, ...args], { maxBuffer: 1 << 29 }).toString();
   const known = JSON.parse(readFileSync(accounts, "utf8"));
-  const commits = git("log", "--format=%H%x1f%P%x1f%an%x1f%aI%x1f%cI%x1f%s", "HEAD").trim().split("\n").map((line) => {
+  const commits = git("log", "-z", "--format=%H%x1f%P%x1f%an%x1f%aI%x1f%cI%x1f%B", "HEAD").split("\0").filter(Boolean).map((line) => {
     const [sha, parents, name, authored, committed, message] = line.split("\x1f");
-    return { sha, parents: parents.split(" ").filter(Boolean).map((sha) => ({ sha })), author: known[sha] ?? null, commit: { message, author: { name, date: authored }, committer: { date: committed } } };
+    return { sha, parents: parents.split(" ").filter(Boolean).map((sha) => ({ sha })), author: known[sha] ?? null, commit: { message: message.trim(), author: { name, date: authored }, committer: { date: committed } } };
   });
   return [repo.toLowerCase(), { repo, git, commits }];
 }));
