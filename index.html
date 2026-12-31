@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Build Film</title>
+    <meta name="description" content="Paste a GitHub link and get the story of the people who built it, as a 30-second film." />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://santoshtanugula.github.io/build-film/" />
+    <meta name="theme-color" content="#1b2a6b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://santoshtanugula.github.io/build-film/" />
+    <meta property="og:title" content="The people behind your project, in 30 seconds" />
+    <meta property="og:description" content="Paste a GitHub link and get the story of the people who built it, as a 30-second film." />
+    <meta property="og:image" content="https://santoshtanugula.github.io/build-film/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The first and last picture of a film: a project knitted as a scarf, and the person who made it" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="./assets/index-CJe-NKxJ.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B_kwCAvN.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#">Build Film</a>
+      <form>
+        <input type="text" name="repo" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="GitHub link" placeholder="GitHub link" required />
+        <button class="primary">Make the film</button>
+      </form>
+      <a class="source" href="https://github.com/santoshtanugula/build-film"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m8 .8 2.2 4.6 5 .7-3.600 3.500.9 5L8 12.200l-4.500 2.400.9-5L.8 6.100l5-.7z" /></svg>Star on GitHub</a>
+    </header>
+    <section class="hello">
+      <div>
+        <h1>The people behind your project, in 30 seconds</h1>
+        <p>Paste a GitHub link. Watch who started it, who joined, and everyone who built it. Save the video and tag them.</p>
+        <p class="problem" role="alert"></p>
+        <p class="again" hidden></p>
+      </div>
+      <video src="sample.mp4" autoplay muted loop playsinline aria-label="A film of the project story-to-feed-studio"></video>
+    </section>
+    <main hidden>
+      <div class="stage"><canvas role="img" hidden></canvas><div class="note" role="status"></div></div>
+      <div class="controls" hidden>
+        <div class="line">
+          <button class="play" type="button"></button>
+          <input class="time" type="range" min="0" step="0.05" aria-label="Position" />
+          <output class="clock"></output>
+        </div>
+        <div class="line choices">
+          <div class="years" role="group" aria-label="Story"></div>
+          <div class="shapes" role="group" aria-label="Shape">
+            <button type="button" value="tall">Phone</button><button type="button" value="wide">Wide</button>
+          </div>
+          <button class="colour" type="button">Colour</button>
+          <button class="who" type="button">People</button>
+          <button class="primary save" type="button">Save video</button>
+        </div>
+        <p class="hint" role="status"></p>
+      </div>
+    </main>
+    <dialog aria-labelledby="who">
+      <h2 id="who">Who is in the film</h2>
+      <p>Someone would rather not be in it? Take away the tick. They are still counted, without name or picture.</p>
+      <ul></ul>
+      <form method="dialog"><button class="primary">Done</button></form>
+    </dialog>
+  </body>
+</html>
